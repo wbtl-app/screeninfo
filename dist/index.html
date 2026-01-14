@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Screen Info - wbtl.app</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'><stop offset='0%25' stop-color='%235b9bd5'/><stop offset='100%25' stop-color='%234a89c4'/></linearGradient></defs><rect width='32' height='32' rx='6' fill='url(%23g)'/><rect x='4' y='5.33' width='24' height='16' rx='2.67' stroke='white' stroke-width='2.67' fill='none'/><line x1='10.67' y1='26.67' x2='21.33' y2='26.67' stroke='white' stroke-width='2.67' stroke-linecap='round'/><line x1='16' y1='21.33' x2='16' y2='26.67' stroke='white' stroke-width='2.67' stroke-linecap='round'/></svg>">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-secondary: #f5f5f7;
+      --text: #1d1d1f;
+      --text-secondary: #6e6e73;
+      --accent: #0071e3;
+      --accent-hover: #0077ed;
+      --border: #d2d2d7;
+      --toggle-bg: #e5e5e5;
+      --toggle-knob: #ffffff;
+      --tool-gradient-start: #5b9bd5;
+      --tool-gradient-end: #4a89c4;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #000000;
+        --bg-secondary: #1c1c1e;
+        --text: #f5f5f7;
+        --text-secondary: #98989d;
+        --accent: #2997ff;
+        --accent-hover: #40a9ff;
+        --border: #38383a;
+        --toggle-bg: #3a3a3c;
+        --toggle-knob: #ffffff;
+      }
+    }
+
+    [data-theme="dark"] {
+      --bg: #000000;
+      --bg-secondary: #1c1c1e;
+      --text: #f5f5f7;
+      --text-secondary: #98989d;
+      --accent: #2997ff;
+      --accent-hover: #40a9ff;
+      --border: #38383a;
+      --toggle-bg: #3a3a3c;
+      --toggle-knob: #ffffff;
+    }
+
+    [data-theme="light"] {
+      --bg: #ffffff;
+      --bg-secondary: #f5f5f7;
+      --text: #1d1d1f;
+      --text-secondary: #6e6e73;
+      --accent: #0071e3;
+      --accent-hover: #0077ed;
+      --border: #d2d2d7;
+      --toggle-bg: #e5e5e5;
+      --toggle-knob: #ffffff;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.5rem;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .tool-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--tool-gradient-start), var(--tool-gradient-end));
+    }
+
+    .tool-icon svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .tool-name {
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .back-link {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: color 0.2s ease;
+    }
+
+    .back-link:hover {
+      color: var(--accent);
+    }
+
+    .theme-toggle {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .theme-toggle svg {
+      width: 16px;
+      height: 16px;
+      stroke: var(--text-secondary);
+      fill: none;
+      stroke-width: 2;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      background: var(--toggle-bg);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      background: var(--toggle-knob);
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      transition: transform 0.2s ease;
+    }
+
+    [data-theme="dark"] .toggle-switch::after,
+    :root:not([data-theme="light"]) .toggle-switch::after {
+      transform: translateX(20px);
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) .toggle-switch::after {
+        transform: translateX(0);
+      }
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    .content {
+      width: 100%;
+    }
+
+    .live-indicator {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      background: #34c759;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .info-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+    }
+
+    .info-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      margin-bottom: 0.25rem;
+    }
+
+    .info-value {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .info-description {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 0.5rem;
+    }
+
+    .diagram-section {
+      margin-bottom: 2rem;
+    }
+
+    .diagram-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: var(--text);
+    }
+
+    .diagram-container {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 200px;
+    }
+
+    .diagram-wrapper {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .diagram-visual {
+      position: relative;
+    }
+
+    .screen-rect {
+      stroke: var(--text-secondary);
+      stroke-width: 2;
+      fill: none;
+    }
+
+    .avail-rect {
+      stroke: var(--tool-gradient-end);
+      stroke-width: 2;
+      fill: none;
+      stroke-dasharray: 4 2;
+    }
+
+    .viewport-rect {
+      fill: rgba(91, 155, 213, 0.2);
+      stroke: var(--tool-gradient-start);
+      stroke-width: 2;
+    }
+
+    .diagram-legend {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-color {
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
+    }
+
+    .legend-screen {
+      border: 2px solid var(--text-secondary);
+    }
+
+    .legend-avail {
+      border: 2px dashed var(--tool-gradient-end);
+    }
+
+    .legend-viewport {
+      background: rgba(91, 155, 213, 0.3);
+      border: 2px solid var(--tool-gradient-start);
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      background: linear-gradient(135deg, var(--tool-gradient-start), var(--tool-gradient-end));
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .copy-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(91, 155, 213, 0.3);
+    }
+
+    .copy-btn:active {
+      transform: translateY(0);
+    }
+
+    .copy-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .copy-btn.copied {
+      background: #34c759;
+    }
+
+    @media (max-width: 640px) {
+      .tool-name {
+        font-size: 1.1rem;
+      }
+
+      .header-right {
+        gap: 1rem;
+      }
+
+      .back-link {
+        font-size: 0.8rem;
+      }
+
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .info-value {
+        font-size: 1.25rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-left">
+      <div class="tool-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="12" rx="2" fill="none"/>
+          <line x1="8" y1="20" x2="16" y2="20"/>
+          <line x1="12" y1="16" x2="12" y2="20"/>
+        </svg>
+      </div>
+      <div class="tool-name">Screen Info</div>
+    </div>
+    <div class="header-right">
+      <a href="https://wbtl.app" class="back-link">wbtl.app</a>
+      <div class="theme-toggle">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"/>
+          <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+        </svg>
+        <div class="toggle-switch" onclick="toggleTheme()" role="button" tabindex="0" aria-label="Toggle dark mode"></div>
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="content">
+      <div class="live-indicator">
+        <span class="live-dot"></span>
+        <span>Live updates enabled</span>
+      </div>
+
+      <div class="info-grid" id="infoGrid"></div>
+
+      <div class="diagram-section">
+        <div class="diagram-title">Visual Representation</div>
+        <div class="diagram-container">
+          <div class="diagram-wrapper">
+            <div class="diagram-visual">
+              <svg id="diagramSvg" width="300" height="200"></svg>
+            </div>
+            <div class="diagram-legend">
+              <div class="legend-item">
+                <div class="legend-color legend-screen"></div>
+                <span>Screen</span>
+              </div>
+              <div class="legend-item">
+                <div class="legend-color legend-avail"></div>
+                <span>Available</span>
+              </div>
+              <div class="legend-item">
+                <div class="legend-color legend-viewport"></div>
+                <span>Viewport</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button class="copy-btn" id="copyBtn" onclick="copyAllInfo()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span id="copyBtnText">Copy All</span>
+      </button>
+    </div>
+  </main>
+
+  <script>
+    function getSystemTheme() {
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+
+    function getStoredTheme() {
+      return localStorage.getItem('wbtl-theme');
+    }
+
+    function setTheme(theme) {
+      if (theme === 'system') {
+        document.documentElement.removeAttribute('data-theme');
+        localStorage.removeItem('wbtl-theme');
+      } else {
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('wbtl-theme', theme);
+      }
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme');
+      const system = getSystemTheme();
+
+      if (!current) {
+        setTheme(system === 'dark' ? 'light' : 'dark');
+      } else {
+        if (current === system) {
+          setTheme(current === 'dark' ? 'light' : 'dark');
+        } else {
+          setTheme('system');
+        }
+      }
+    }
+
+    (function() {
+      const stored = getStoredTheme();
+      if (stored) {
+        setTheme(stored);
+      }
+    })();
+
+    document.querySelector('.toggle-switch').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggleTheme();
+      }
+    });
+
+    function getScreenInfo() {
+      return {
+        screenWidth: screen.width,
+        screenHeight: screen.height,
+        availWidth: screen.availWidth,
+        availHeight: screen.availHeight,
+        windowOuterWidth: window.outerWidth,
+        windowOuterHeight: window.outerHeight,
+        windowInnerWidth: window.innerWidth,
+        windowInnerHeight: window.innerHeight,
+        documentWidth: document.documentElement.clientWidth,
+        documentHeight: document.documentElement.clientHeight,
+        devicePixelRatio: window.devicePixelRatio,
+        colorDepth: screen.colorDepth,
+        pixelDepth: screen.pixelDepth,
+        orientation: screen.orientation?.type || getOrientationFallback()
+      };
+    }
+
+    function getOrientationFallback() {
+      return window.innerWidth > window.innerHeight ? 'landscape' : 'portrait';
+    }
+
+    function getAdvancedDisplayInfo() {
+      return {
+        touchSupport: 'ontouchstart' in window || navigator.maxTouchPoints > 0,
+        maxTouchPoints: navigator.maxTouchPoints || 0,
+        colorGamut: detectColorGamut(),
+        hdrSupport: detectHDR(),
+        pointerType: detectPointerType()
+      };
+    }
+
+    function detectColorGamut() {
+      if (window.matchMedia('(color-gamut: rec2020)').matches) return 'Rec. 2020';
+      if (window.matchMedia('(color-gamut: p3)').matches) return 'Display P3';
+      if (window.matchMedia('(color-gamut: srgb)').matches) return 'sRGB';
+      return 'Unknown';
+    }
+
+    function detectHDR() {
+      return window.matchMedia('(dynamic-range: high)').matches;
+    }
+
+    function detectPointerType() {
+      if (window.matchMedia('(pointer: fine)').matches) return 'Fine (mouse)';
+      if (window.matchMedia('(pointer: coarse)').matches) return 'Coarse (touch)';
+      return 'None';
+    }
+
+    function formatOrientation(orientation) {
+      if (orientation.includes('landscape')) return 'Landscape';
+      if (orientation.includes('portrait')) return 'Portrait';
+      return orientation.charAt(0).toUpperCase() + orientation.slice(1);
+    }
+
+    const infoCards = [
+      { id: 'screen', label: 'Screen Resolution', getValue: (i) => `${i.screenWidth} × ${i.screenHeight}`, desc: 'Physical screen dimensions in pixels' },
+      { id: 'avail', label: 'Available Resolution', getValue: (i) => `${i.availWidth} × ${i.availHeight}`, desc: 'Screen minus system UI (taskbar, dock)' },
+      { id: 'window', label: 'Window Size', getValue: (i) => `${i.windowOuterWidth} × ${i.windowOuterHeight}`, desc: 'Browser window outer dimensions' },
+      { id: 'viewport', label: 'Viewport Size', getValue: (i) => `${i.windowInnerWidth} × ${i.windowInnerHeight}`, desc: 'Content area dimensions' },
+      { id: 'dpr', label: 'Device Pixel Ratio', getValue: (i) => i.devicePixelRatio.toFixed(2), desc: 'Physical pixels per CSS pixel (HiDPI/Retina)' },
+      { id: 'color', label: 'Color Depth', getValue: (i) => `${i.colorDepth} bits`, desc: 'Bits per pixel for color display' },
+      { id: 'gamut', label: 'Color Gamut', getValue: (i, a) => a.colorGamut, desc: 'Supported color space' },
+      { id: 'orientation', label: 'Orientation', getValue: (i) => formatOrientation(i.orientation), desc: 'Screen orientation mode' },
+      { id: 'touch', label: 'Touch Support', getValue: (i, a) => a.touchSupport ? `Yes (${a.maxTouchPoints} points)` : 'No', desc: 'Touch input availability' },
+      { id: 'pointer', label: 'Pointer Type', getValue: (i, a) => a.pointerType, desc: 'Primary input device type' },
+      { id: 'hdr', label: 'HDR Support', getValue: (i, a) => a.hdrSupport ? 'Yes' : 'No', desc: 'High Dynamic Range capability' }
+    ];
+
+    function renderInfoGrid() {
+      const grid = document.getElementById('infoGrid');
+      grid.innerHTML = infoCards.map(card => `
+        <div class="info-card" id="card-${card.id}">
+          <div class="info-label">${card.label}</div>
+          <div class="info-value" id="value-${card.id}"></div>
+          <div class="info-description">${card.desc}</div>
+        </div>
+      `).join('');
+    }
+
+    function updateInfo() {
+      const info = getScreenInfo();
+      const advanced = getAdvancedDisplayInfo();
+
+      infoCards.forEach(card => {
+        const el = document.getElementById(`value-${card.id}`);
+        if (el) {
+          el.textContent = card.getValue(info, advanced);
+        }
+      });
+
+      drawDiagram(info);
+    }
+
+    function drawDiagram(info) {
+      const svg = document.getElementById('diagramSvg');
+      const maxWidth = 280;
+      const maxHeight = 180;
+      const padding = 10;
+
+      const scaleX = (maxWidth - padding * 2) / info.screenWidth;
+      const scaleY = (maxHeight - padding * 2) / info.screenHeight;
+      const scale = Math.min(scaleX, scaleY);
+
+      const screenW = info.screenWidth * scale;
+      const screenH = info.screenHeight * scale;
+      const availW = info.availWidth * scale;
+      const availH = info.availHeight * scale;
+      const viewportW = info.windowInnerWidth * scale;
+      const viewportH = info.windowInnerHeight * scale;
+
+      const offsetX = (maxWidth - screenW) / 2;
+      const offsetY = (maxHeight - screenH) / 2;
+
+      const availOffsetX = offsetX + (screenW - availW) / 2;
+      const availOffsetY = offsetY + (screenH - availH);
+
+      svg.setAttribute('width', maxWidth);
+      svg.setAttribute('height', maxHeight);
+
+      svg.innerHTML = `
+        <rect class="screen-rect" x="${offsetX}" y="${offsetY}" width="${screenW}" height="${screenH}" rx="4"/>
+        <rect class="avail-rect" x="${availOffsetX}" y="${availOffsetY}" width="${availW}" height="${availH}" rx="2"/>
+        <rect class="viewport-rect" x="${availOffsetX}" y="${availOffsetY}" width="${Math.min(viewportW, availW)}" height="${Math.min(viewportH, availH)}" rx="2"/>
+      `;
+    }
+
+    function copyAllInfo() {
+      const info = getScreenInfo();
+      const advanced = getAdvancedDisplayInfo();
+
+      const text = `Screen Information
+==================
+Screen Resolution: ${info.screenWidth} × ${info.screenHeight}
+Available Resolution: ${info.availWidth} × ${info.availHeight}
+Window Size: ${info.windowOuterWidth} × ${info.windowOuterHeight}
+Viewport Size: ${info.windowInnerWidth} × ${info.windowInnerHeight}
+Device Pixel Ratio: ${info.devicePixelRatio}
+Color Depth: ${info.colorDepth} bits
+Color Gamut: ${advanced.colorGamut}
+Orientation: ${formatOrientation(info.orientation)}
+Touch Support: ${advanced.touchSupport ? 'Yes (' + advanced.maxTouchPoints + ' points)' : 'No'}
+Pointer Type: ${advanced.pointerType}
+HDR Support: ${advanced.hdrSupport ? 'Yes' : 'No'}`;
+
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById('copyBtn');
+        const btnText = document.getElementById('copyBtnText');
+        btn.classList.add('copied');
+        btnText.textContent = 'Copied!';
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          btnText.textContent = 'Copy All';
+        }, 2000);
+      });
+    }
+
+    function debounce(fn, delay) {
+      let timeout;
+      return (...args) => {
+        clearTimeout(timeout);
+        timeout = setTimeout(() => fn(...args), delay);
+      };
+    }
+
+    function setupLiveUpdates() {
+      window.addEventListener('resize', debounce(updateInfo, 100));
+      window.addEventListener('orientationchange', updateInfo);
+
+      if (screen.orientation) {
+        screen.orientation.addEventListener('change', updateInfo);
+      }
+
+      const dprQuery = window.matchMedia(`(resolution: ${devicePixelRatio}dppx)`);
+      dprQuery.addEventListener('change', updateInfo);
+    }
+
+    renderInfoGrid();
+    updateInfo();
+    setupLiveUpdates();
+  </script>
+</body>
+</html>
